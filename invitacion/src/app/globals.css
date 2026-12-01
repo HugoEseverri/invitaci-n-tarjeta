@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-rose-gold: #cd9c90;
+  --color-rose-deep: #a8705f;
+  --color-blush: #f6e7e2;
+  --color-blush-soft: #fbf3f0;
+  --color-cream: #fdfaf8;
+  --color-ink: #2b2322;
+  --color-ink-soft: #6f5f5b;
+  --color-champagne: #d8b98a;
+
+  --font-sans: var(--font-montserrat);
+  --font-serif: var(--font-cormorant);
+  --font-script: var(--font-great-vibes);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+}
+
+::selection {
+  background: #cd9c9055;
+}
+
+/* Fondo ambiental: degradé rosado con textura suave */
+.ambient-bg {
+  background:
+    radial-gradient(1200px 700px at 15% 10%, #fbe9e3 0%, transparent 60%),
+    radial-gradient(900px 600px at 85% 90%, #f3ddd6 0%, transparent 60%),
+    linear-gradient(160deg, #fdf8f6 0%, #f7e9e4 55%, #f1dcd5 100%);
+}
+
+/* La tarjeta escala todo su texto en función de su propio ancho */
+.invitation-card {
+  container-type: inline-size;
+  aspect-ratio: 1240 / 1754;
+  width: min(92vw, calc((100svh - 2.5rem) * 0.7069), 560px);
+}
+
+.cq-name { font-size: 12.5cqw; line-height: 1; }
+.cq-caption { font-size: 2.55cqw; letter-spacing: 0.35em; }
+.cq-count-num { font-size: 6.6cqw; line-height: 1; }
+.cq-count-label { font-size: 1.75cqw; letter-spacing: 0.25em; }
+.cq-date-num { font-size: 9.6cqw; letter-spacing: 0.18em; line-height: 1; }
+.cq-date-word { font-size: 4.9cqw; letter-spacing: 0.22em; line-height: 1; }
+.cq-venue { font-size: 2.6cqw; letter-spacing: 0.32em; }
+.cq-button { font-size: 2.5cqw; letter-spacing: 0.22em; }
+
+/* Brillo que recorre la tarjeta */
+.shine {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 48%, rgba(255, 240, 225, 0.4) 52%, transparent 70%);
+  background-size: 250% 100%;
+  opacity: 0;
+  animation: shine 1.8s ease-out 0.4s 1;
+}
+
+@keyframes shine {
+  0% { background-position: 150% 0; opacity: 1; }
+  85% { opacity: 1; }
+  100% { background-position: -100% 0; opacity: 0; }
+}
+
+/* Botón principal con brillo animado */
+.btn-rose {
+  background-image: linear-gradient(110deg, #b98073 0%, #cd9c90 35%, #e3bcb0 50%, #cd9c90 65%, #b98073 100%);
+  background-size: 220% 100%;
+  animation: btn-shimmer 3.5s ease-in-out infinite;
+}
+
+@keyframes btn-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+/* Toasts a juego con la estética */
+.Toastify__toast {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  border-radius: 14px;
+  border: 1px solid #f0dcd5;
+  box-shadow: 0 12px 30px -12px rgba(120, 70, 60, 0.35);
+}
+
+.Toastify__progress-bar--success,
+.Toastify__progress-bar--info {
+  background: #cd9c90;
+}
+
+.Toastify__toast-icon svg {
+  fill: #cd9c90;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine, .btn-rose { animation: none; }
 }

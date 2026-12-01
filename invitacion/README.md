@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mis XV · Invitación digital
 
-## Getting Started
+Invitación web para un cumpleaños de 15 con confirmación de asistencia (RSVP) y panel de administración de invitados.
 
-First, run the development server:
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · Supabase · EmailJS
+
+## Funcionalidades
+
+- **Apertura de sobre animada**: sello de lacre, solapa en 3D y la tarjeta que sale del sobre.
+- **Tarjeta responsive**: el fondo es una imagen y todo el texto es HTML real, escalado con *container query units* (`cqw`) para verse igual en cualquier pantalla. El nombre aparece "escrito a mano".
+- **Cuenta regresiva** con dígitos animados (sin dependencias externas y sin errores de hidratación).
+- **Formulario RSVP** con validación en vivo, selectores animados y campo condicional de restricciones alimentarias.
+- **Pantalla de agradecimiento** personalizada con confeti.
+- **Panel admin** (`/admin`): métricas animadas, tasa de asistencia, búsqueda (ignora tildes), filtros, borrado con confirmación y exportación a CSV.
+- **Modo demo**: funciona sin backend guardando las respuestas en `localStorage`, con invitados de ejemplo.
+
+## Cómo correrlo
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrí http://localhost:3000. Copiá `.env.example` a `.env.local` y completá las variables si querés usar Supabase y EmailJS; con `NEXT_PUBLIC_DEMO_MODE=true` (o sin credenciales) corre en modo demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Ruta | Descripción |
+| --- | --- |
+| `/` | Sobre + invitación |
+| `/formulario` | Confirmación de asistencia |
+| `/enviado` | Agradecimiento |
+| `/admin` | Panel de invitados (en demo, cualquier credencial funciona) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tips para grabar la demo
 
-## Learn More
+- El sobre se muestra una vez por sesión; usá el botón **Ver apertura** (abajo a la izquierda) para repetirlo.
+- En el panel, **Reiniciar demo** restaura los invitados de ejemplo.
+- La fecha del evento se calcula como el próximo 22 de agosto para que la cuenta regresiva siempre tenga sentido; se puede fijar con `NEXT_PUBLIC_EVENT_DATE`.
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+├─ app/                 páginas (/, /formulario, /enviado, /admin)
+├─ components/          Envelope, InvitationCard, Countdown, Petals, GuestList
+└─ lib/
+   ├─ event.ts          datos del evento (nombre, fecha, lugar)
+   ├─ rsvp.ts           acceso a datos: Supabase o localStorage (demo) + email
+   └─ supabaseClient.ts
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Tabla en Supabase
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`respuestas`: `id` (int8, PK), `nombre_apellido` (text), `email` (text), `asistira` (bool), `restricciones` (text, nullable), `created_at` (timestamptz).

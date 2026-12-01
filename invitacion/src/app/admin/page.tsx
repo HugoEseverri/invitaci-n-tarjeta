@@ -1,80 +1,100 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
-import { motion } from "framer-motion";
-import { Session } from '@supabase/supabase-js'
-import GuestList from "@/components/GuestList";
+import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import GuestList from '@/components/GuestList'
+import { hasAdminSession, isDemo, signIn, signOut } from '@/lib/rsvp'
 
-export default function AdminPage() {
-    const supabase = createClientComponentClient();
-    const router = useRouter();
-    const [session, setSession] = useState<Session | null>(null)
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
+function LoginForm({ onSuccess }: { onSuccess: () => void }) {
+    const [email, setEmail] = useState(isDemo ? 'admin@demo.com' : '')
+    const [password, setPassword] = useState(isDemo ? 'demo1234' : '')
+    const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session)
-        })
-    }, [])
-
-    const handleLogin = async () => {
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        })
-
-        if (error) {
-            setError('Credenciales incorrectas')
-        } else {
-            setSession(data.session)
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setError('')
+        setLoading(true)
+        try {
+            await signIn(email, password)
+            onSuccess()
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión')
+            setLoading(false)
         }
     }
 
-    if (!session) {
-        return (
-            <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-200 to-pink-400 text-gray-700">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="bg-white p-8 rounded-xl shadow-xl max-w-md w-full"
-                >
-                    <h2 className="text-2xl font-bold mb-6 text-center">Acceso Administrador</h2>
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        className="w-full p-3 border rounded-lg mb-4"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <input
-                        type="password"
-                        placeholder="Contraseña"
-                        className="w-full p-3 border rounded-lg mb-4"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    {error && <p className="text-red-500 mb-4 text-sm">{error}</p>}
-                    <button
-                        onClick={handleLogin}
-                        className="bg-pink-500 hover:bg-pink-600 text-white font-semibold py-2 px-4 rounded-lg w-full transition"
-                    >
-                        Iniciar sesión
-                    </button>
-                </motion.div>
+    const input =
+        'w-full rounded-xl border border-rose-gold/30 bg-white/80 px-4 py-3 text-ink outline-none transition focus:border-rose-gold focus:ring-4 focus:ring-rose-gold/15'
 
+    return (
+        <main className="ambient-bg flex min-h-svh items-center justify-center px-4">
+            <motion.form
+                onSubmit={handleSubmit}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full max-w-sm rounded-[28px] border border-white/70 bg-white/75 p-8 shadow-[0_40px_80px_-35px_rgba(120,70,60,0.55)] backdrop-blur-md"
+            >
+                <p className="text-center font-serif text-sm uppercase tracking-[0.35em] text-rose-deep">Panel</p>
+                <h1 className="mb-7 text-center font-script text-5xl text-ink">Lista de invitados</h1>
+
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-soft" htmlFor="email">
+                    Email
+                </label>
+                <input id="email" type="email" autoComplete="username" className={`${input} mb-4`} value={email} onChange={(e) => setEmail(e.target.value)} />
+
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-soft" htmlFor="password">
+                    Contraseña
+                </label>
+                <input id="password" type="password" autoComplete="current-password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} />
+
+                <AnimatePresence>
+                    {error && (
+                        <motion.p className="mt-3 text-sm text-rose-deep" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="alert">
+                            {error}
+                        </motion.p>
+                    )}
+                </AnimatePresence>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-rose mt-7 flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-xs font-semibold uppercase tracking-[0.25em] text-white shadow-[0_14px_30px_-12px_rgba(168,112,95,0.9)] disabled:opacity-80"
+                >
+                    {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+                    Ingresar
+                </button>
+
+                {isDemo && <p className="mt-4 text-center text-[11px] text-ink-soft/70">Modo demo: cualquier credencial funciona.</p>}
+            </motion.form>
+        </main>
+    )
+}
+
+export default function AdminPage() {
+    const [authed, setAuthed] = useState<boolean | null>(null)
+
+    useEffect(() => {
+        hasAdminSession().then(setAuthed)
+    }, [])
+
+    if (authed === null) {
+        return (
+            <main className="ambient-bg grid min-h-svh place-items-center">
+                <span className="h-8 w-8 animate-spin rounded-full border-2 border-rose-gold/30 border-t-rose-gold" />
             </main>
         )
     }
-    return (
-        <main className="min-h-screen p-8 bg-gray-600 text-black">
-            <h1 className="text-3xl font-bold mb-6">Panel de administración 🎉</h1>
-            <GuestList />
-        </main>
-    )
 
+    if (!authed) return <LoginForm onSuccess={() => setAuthed(true)} />
+
+    return (
+        <GuestList
+            onSignOut={async () => {
+                await signOut()
+                setAuthed(false)
+            }}
+        />
+    )
 }
