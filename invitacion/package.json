@@ -12,8 +12,10 @@
     "@emailjs/browser": "^4.4.1",
     "@supabase/supabase-js": "^2.49.4",
     "framer-motion": "^12.7.4",
+    "lucide-react": "^0.525.0",
     "next": "15.3.1",
     "react": "^19.0.0",
+    "react-countdown": "^2.3.6",
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",
     "react-toastify": "^11.0.5"

@@ -12,6 +12,7 @@ const greatVibes = Great_Vibes({ variable: '--font-great-vibes', subsets: ['lati
 export const metadata: Metadata = {
     title: `Mis XV · ${EVENT.quinceanera}`,
     description: `Invitación digital a los 15 años de ${EVENT.quinceanera}. Confirmá tu asistencia.`,
+    icons: { icon: '/vector.jpg' },
 }
 
 export const viewport: Viewport = {

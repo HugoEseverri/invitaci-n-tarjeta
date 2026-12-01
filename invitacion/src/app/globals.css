@@ -99,3 +99,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .shine, .btn-rose { animation: none; }
 }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
